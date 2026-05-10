@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# local Claude files
+.claude/settings.local.json
+要求文档
+要求说明

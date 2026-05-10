@@ -29,6 +29,7 @@ export type AccountInstance = {
   id: string;
   presetId?: string;
   name: string;
+  note?: string;
   tasks: TaskInstance[];
 };
 
@@ -46,11 +47,6 @@ export type ShoppingRecord = {
   productName: string;
   accountId: string;
   accountName: string;
-  deviceGroupId: string;
-  deviceGroupName: string;
-  taskId?: string;
-  taskName?: string;
-  tag: string;
   dateKey: string;
   createdAt: string;
 };
@@ -67,7 +63,7 @@ export type PresetCollections = {
 };
 
 export type AppState = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   lastActiveDateKey: string;
   board: DeviceGroupInstance[];
   presets: PresetCollections;

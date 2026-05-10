@@ -11,9 +11,10 @@ type DeviceGroupCardProps = {
   onToggleAccount: (accountId: string) => void;
   onAddAccount: (deviceGroupId: string) => void;
   onAddTasks: (accountId: string) => void;
+  onEditNote: (accountId: string) => void;
 };
 
-export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAccount, onAddTasks }: DeviceGroupCardProps) {
+export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAccount, onAddTasks, onEditNote }: DeviceGroupCardProps) {
   const groupComplete = getGroupIsComplete(group);
   const summary = getTaskBoardSummary(group);
 
@@ -24,7 +25,7 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
           <Text style={[styles.title, groupComplete && styles.mutedText]}>{group.name}</Text>
           <Text style={styles.subtitle}>{summary}</Text>
         </View>
-        <View style={[styles.dot, { backgroundColor: groupComplete ? '#9CA3AF' : group.accentColor }]} />
+        <View style={[styles.dot, { backgroundColor: groupComplete ? '#D0B8AE' : group.accentColor }]} />
       </View>
 
       {group.accounts.length === 0 ? (
@@ -43,12 +44,20 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
               <View style={styles.accountHeader}>
                 <Text style={[styles.accountName, accountComplete && styles.mutedText]}>{account.name}</Text>
                 <Text style={styles.accountSummary}>
-                  {account.tasks.length === 0 ? '暂无任务' : accountComplete ? '本账号任务已全灭' : `${account.tasks.length} 个任务待处理`}
+                  {account.tasks.length === 0 ? '暂无任务' : accountComplete ? '本账号任务已处理完' : `${account.tasks.length} 个任务待处理`}
                 </Text>
               </View>
 
               <Pressable onPress={() => onToggleAccount(account.id)} style={[styles.masterToggle, accountComplete && styles.masterToggleMuted]}>
-                <Ionicons color={accountComplete ? '#6B7280' : '#4F46E5'} name={accountComplete ? 'ellipse' : 'checkmark-circle'} size={22} />
+                <Ionicons color={accountComplete ? '#8F8079' : '#E85D5D'} name={accountComplete ? 'ellipse' : 'checkmark-circle'} size={22} />
+              </Pressable>
+            </View>
+
+            <View style={styles.noteRow}>
+              <Text numberOfLines={1} style={styles.noteText}>{account.note ? `备注：${account.note}` : '备注：暂无'}</Text>
+              <Pressable onPress={() => onEditNote(account.id)} style={styles.noteButton}>
+                <Ionicons color="#E85D5D" name="create-outline" size={14} />
+                <Text style={styles.noteButtonText}>{account.note ? '编辑备注' : '添加备注'}</Text>
               </Pressable>
             </View>
 
@@ -66,7 +75,7 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
             </View>
 
             <Pressable onPress={() => onAddTasks(account.id)} style={styles.inlineAddButton}>
-              <Ionicons color="#4F46E5" name="add-circle-outline" size={16} />
+              <Ionicons color="#E85D5D" name="add-circle-outline" size={16} />
               <Text style={styles.inlineAddText}>添加任务</Text>
             </Pressable>
           </View>
@@ -74,7 +83,7 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
       })}
 
       <Pressable onPress={() => onAddAccount(group.id)} style={styles.footerButton}>
-        <Ionicons color="#4F46E5" name="person-add-outline" size={18} />
+        <Ionicons color="#E85D5D" name="person-add-outline" size={18} />
         <Text style={styles.footerButtonText}>从组件库添加账号</Text>
       </Pressable>
     </View>
@@ -87,17 +96,17 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#111827',
+    borderColor: '#F0E6E0',
+    shadowColor: '#6F5C53',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.06,
     shadowRadius: 18,
     elevation: 4,
     gap: 16
   },
   cardMuted: {
-    backgroundColor: '#F3F4F6',
-    borderColor: '#D1D5DB'
+    backgroundColor: '#FAF6F3',
+    borderColor: '#E8DDD6'
   },
   header: {
     flexDirection: 'row',
@@ -112,14 +121,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#111827'
+    color: '#2B2B2B'
   },
   subtitle: {
     fontSize: 13,
-    color: '#6B7280'
+    color: '#8C817B'
   },
   mutedText: {
-    color: '#6B7280'
+    color: '#9E8F88'
   },
   dot: {
     width: 12,
@@ -128,18 +137,18 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     borderRadius: 18,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF8F5',
     padding: 14,
     gap: 4
   },
   emptyTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#111827'
+    color: '#2B2B2B'
   },
   emptySubtitle: {
     fontSize: 12,
-    color: '#6B7280'
+    color: '#8C817B'
   },
   accountSection: {
     gap: 12,
@@ -148,7 +157,7 @@ const styles = StyleSheet.create({
   },
   accountBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: '#F5ECE6',
     paddingBottom: 16
   },
   accountRow: {
@@ -164,11 +173,11 @@ const styles = StyleSheet.create({
   accountName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1F2937'
+    color: '#2B2B2B'
   },
   accountSummary: {
     fontSize: 13,
-    color: '#9CA3AF'
+    color: '#9A8F89'
   },
   masterToggle: {
     width: 36,
@@ -176,10 +185,35 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EEF2FF'
+    backgroundColor: '#FFF1ED'
   },
   masterToggleMuted: {
-    backgroundColor: '#E5E7EB'
+    backgroundColor: '#F1E7E1'
+  },
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10
+  },
+  noteText: {
+    flex: 1,
+    fontSize: 12,
+    color: '#7D716B'
+  },
+  noteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FFF5F2',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999
+  },
+  noteButtonText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#E85D5D'
   },
   tasksWrap: {
     flexDirection: 'row',
@@ -194,18 +228,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#EEF2FF'
+    backgroundColor: '#FFF1ED'
   },
   inlineAddText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#4F46E5'
+    color: '#E85D5D'
   },
   footerButton: {
     borderRadius: 18,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF8F5',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#F0E6E0',
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,6 +249,6 @@ const styles = StyleSheet.create({
   footerButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4F46E5'
+    color: '#E85D5D'
   }
 });

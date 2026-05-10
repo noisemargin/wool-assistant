@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { SettingsScreen } from '../screens/SettingsScreen';
+import { SettingsStack } from './SettingsStack';
 import { ShoppingScreen } from '../screens/ShoppingScreen';
 import { TaskBoardScreen } from '../screens/TaskBoardScreen';
 
@@ -39,7 +39,7 @@ export function RootTabs() {
     >
       <Tab.Screen component={TaskBoardScreen} name="TaskBoard" options={{ tabBarLabel: '任务' }} />
       <Tab.Screen component={ShoppingScreen} name="Shopping" options={{ tabBarLabel: '购物' }} />
-      <Tab.Screen component={SettingsScreen} name="Settings" options={{ tabBarLabel: '设置' }} />
+      <Tab.Screen component={SettingsStack} name="Settings" options={{ tabBarLabel: '设置' }} />
     </Tab.Navigator>
   );
 }

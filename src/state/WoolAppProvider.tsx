@@ -37,6 +37,35 @@ type TaskPresetPayload = {
 
 type AddShoppingRecordPayload = Omit<ShoppingRecord, 'id' | 'createdAt'>;
 
+type LegacyAppState = {
+  schemaVersion?: number;
+  lastActiveDateKey: string;
+  board: Array<{
+    id: string;
+    presetId?: string;
+    name: string;
+    accentColor: string;
+    sortOrder: number;
+    accounts: Array<{
+      id: string;
+      presetId?: string;
+      name: string;
+      note?: string;
+      tasks: Array<{
+        id: string;
+        presetId?: string;
+        name: string;
+        tag: string;
+        color: string;
+        isActive: boolean;
+      }>;
+    }>;
+  }>;
+  presets: WoolAppState['presets'];
+  shoppingRecords: Array<Record<string, unknown>>;
+  historyByDate: WoolAppState['historyByDate'];
+};
+
 type Action =
   | { type: 'HYDRATE'; payload: WoolAppState }
   | { type: 'ENSURE_CURRENT_DAY'; todayKey: string }
@@ -45,6 +74,7 @@ type Action =
   | { type: 'ADD_DEVICE_GROUP_FROM_PRESET'; presetId: string }
   | { type: 'ADD_ACCOUNT_TO_GROUP_FROM_PRESET'; deviceGroupId: string; presetId: string }
   | { type: 'ADD_TASKS_TO_ACCOUNT_FROM_PRESETS'; accountId: string; presetIds: string[] }
+  | { type: 'UPDATE_ACCOUNT_NOTE'; accountId: string; note: string }
   | { type: 'ADD_SHOPPING_RECORD'; payload: AddShoppingRecordPayload }
   | { type: 'UPSERT_DEVICE_PRESET'; payload: DevicePresetPayload }
   | { type: 'UPSERT_ACCOUNT_PRESET'; payload: AccountPresetPayload }
@@ -59,6 +89,7 @@ type WoolAppContextValue = {
   addDeviceGroupFromPreset: (presetId: string) => void;
   addAccountToGroupFromPreset: (deviceGroupId: string, presetId: string) => void;
   addTasksToAccountFromPresets: (accountId: string, presetIds: string[]) => void;
+  updateAccountNote: (accountId: string, note: string) => void;
   addShoppingRecord: (payload: AddShoppingRecordPayload) => void;
   upsertDevicePreset: (payload: DevicePresetPayload) => void;
   upsertAccountPreset: (payload: AccountPresetPayload) => void;
@@ -154,6 +185,7 @@ function reducer(state: WoolAppState, action: Action): WoolAppState {
                     id: createId('account'),
                     presetId: preset.id,
                     name: preset.name,
+                    note: undefined,
                     tasks: []
                   }
                 ]
@@ -193,6 +225,21 @@ function reducer(state: WoolAppState, action: Action): WoolAppState {
         }))
       };
     }
+    case 'UPDATE_ACCOUNT_NOTE':
+      return {
+        ...state,
+        board: state.board.map((group) => ({
+          ...group,
+          accounts: group.accounts.map((account) =>
+            account.id === action.accountId
+              ? {
+                  ...account,
+                  note: action.note.trim() ? action.note.trim() : undefined
+                }
+              : account
+          )
+        }))
+      };
     case 'ADD_SHOPPING_RECORD':
       return {
         ...state,
@@ -316,7 +363,7 @@ export function WoolAppProvider({ children }: PropsWithChildren) {
           return;
         }
 
-        const parsed = JSON.parse(raw) as WoolAppState;
+        const parsed = migrateState(JSON.parse(raw) as LegacyAppState);
         dispatch({ type: 'HYDRATE', payload: ensureDateState(parsed, getDateKey()) });
       } catch {
       } finally {
@@ -385,6 +432,7 @@ export function WoolAppProvider({ children }: PropsWithChildren) {
         dispatch({ type: 'ADD_ACCOUNT_TO_GROUP_FROM_PRESET', deviceGroupId, presetId }),
       addTasksToAccountFromPresets: (accountId, presetIds) =>
         dispatch({ type: 'ADD_TASKS_TO_ACCOUNT_FROM_PRESETS', accountId, presetIds }),
+      updateAccountNote: (accountId, note) => dispatch({ type: 'UPDATE_ACCOUNT_NOTE', accountId, note }),
       addShoppingRecord: (payload) => dispatch({ type: 'ADD_SHOPPING_RECORD', payload }),
       upsertDevicePreset: (payload) => dispatch({ type: 'UPSERT_DEVICE_PRESET', payload }),
       upsertAccountPreset: (payload) => dispatch({ type: 'UPSERT_ACCOUNT_PRESET', payload }),
@@ -396,6 +444,31 @@ export function WoolAppProvider({ children }: PropsWithChildren) {
   );
 
   return <WoolAppContext.Provider value={value}>{children}</WoolAppContext.Provider>;
+}
+
+function migrateState(state: LegacyAppState): WoolAppState {
+  return {
+    schemaVersion: 2,
+    lastActiveDateKey: state.lastActiveDateKey,
+    board: state.board.map((group) => ({
+      ...group,
+      accounts: group.accounts.map((account) => ({
+        ...account,
+        note: account.note,
+        tasks: account.tasks.map((task) => ({ ...task }))
+      }))
+    })),
+    presets: state.presets,
+    shoppingRecords: state.shoppingRecords.map((record) => ({
+      id: typeof record.id === 'string' ? record.id : createId('record'),
+      productName: typeof record.productName === 'string' ? record.productName : '',
+      accountId: typeof record.accountId === 'string' ? record.accountId : '',
+      accountName: typeof record.accountName === 'string' ? record.accountName : '',
+      dateKey: typeof record.dateKey === 'string' ? record.dateKey : getDateKey(),
+      createdAt: typeof record.createdAt === 'string' ? record.createdAt : new Date().toISOString()
+    })),
+    historyByDate: state.historyByDate
+  };
 }
 
 export function useWoolApp() {
