@@ -88,7 +88,7 @@ export function ShoppingScreen() {
 
             <View style={styles.fieldWrap}>
               <Text style={styles.fieldLabel}>买了什么</Text>
-              <TextInput placeholder="例如：抽纸 24 包" placeholderTextColor="#B8AFA8" style={styles.input} value={productName} onChangeText={setProductName} />
+              <TextInput placeholder="例如：抽纸 24 包" placeholderTextColor="#9AA89E" style={styles.input} value={productName} onChangeText={setProductName} />
             </View>
 
             <View style={styles.fieldWrap}>
@@ -100,7 +100,7 @@ export function ShoppingScreen() {
 
             <View style={styles.fieldWrap}>
               <Text style={styles.fieldLabel}>日期</Text>
-              <TextInput placeholder="YYYY-MM-DD" placeholderTextColor="#B8AFA8" style={styles.input} value={selectedDateKey} onChangeText={setSelectedDateKey} />
+              <TextInput placeholder="YYYY-MM-DD" placeholderTextColor="#9AA89E" style={styles.input} value={selectedDateKey} onChangeText={setSelectedDateKey} />
             </View>
 
             <View style={styles.modalActions}>
@@ -137,7 +137,7 @@ export function ShoppingScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F4F2'
+    backgroundColor: '#F3F6F2'
   },
   loadingWrap: {
     flex: 1,
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#7A6F69'
+    color: '#6E7E72'
   },
   container: {
     flex: 1,
@@ -155,33 +155,33 @@ const styles = StyleSheet.create({
     gap: 14
   },
   heroCard: {
-    backgroundColor: '#FFFDFC',
+    backgroundColor: '#FBFDF9',
     borderRadius: 24,
     padding: 20,
     gap: 10,
     borderWidth: 1,
-    borderColor: '#F2E8E2'
+    borderColor: '#D8E3DA'
   },
   heroTitle: {
     fontSize: 26,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   heroSubtitle: {
     fontSize: 14,
     lineHeight: 22,
-    color: '#8C817B'
+    color: '#708176'
   },
   primaryButton: {
     borderRadius: 18,
-    backgroundColor: '#E85D5D',
+    backgroundColor: '#3D6D59',
     paddingVertical: 14,
     alignItems: 'center'
   },
   primaryButtonInline: {
     flex: 1,
     borderRadius: 16,
-    backgroundColor: '#E85D5D',
+    backgroundColor: '#3D6D59',
     paddingVertical: 14,
     alignItems: 'center'
   },
@@ -199,42 +199,42 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#F0E6E0',
+    borderColor: '#D8E3DA',
     gap: 6
   },
   recordTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   recordMeta: {
     fontSize: 13,
-    color: '#8C817B'
+    color: '#708176'
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#F0E6E0',
+    borderColor: '#D8E3DA',
     gap: 8
   },
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#8C817B'
+    color: '#708176'
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(32, 22, 18, 0.26)',
+    backgroundColor: 'rgba(24, 33, 28, 0.26)',
     justifyContent: 'flex-end'
   },
   modalCard: {
-    backgroundColor: '#FFFDFC',
+    backgroundColor: '#FBFDF9',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 20,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   fieldWrap: {
     gap: 8
@@ -251,21 +251,21 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#5B514C'
+    color: '#4F6257'
   },
   input: {
     borderWidth: 1,
-    borderColor: '#EADFD8',
+    borderColor: '#D8E3DA',
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 14,
-    color: '#2B2B2B',
+    color: '#1F342A',
     backgroundColor: '#FFFFFF'
   },
   selectorField: {
     borderWidth: 1,
-    borderColor: '#EADFD8',
+    borderColor: '#D8E3DA',
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 14,
@@ -273,11 +273,11 @@ const styles = StyleSheet.create({
   },
   selectorPlaceholder: {
     fontSize: 14,
-    color: '#B8AFA8'
+    color: '#9AA89E'
   },
   selectorValue: {
     fontSize: 14,
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   modalActions: {
     flexDirection: 'row',
@@ -288,11 +288,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
-    backgroundColor: '#F4ECE7'
+    backgroundColor: '#ECF2ED'
   },
   secondaryButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#5B514C'
+    color: '#53665B'
   }
 });

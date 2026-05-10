@@ -98,7 +98,7 @@ export function WoolLogScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F4F2'
+    backgroundColor: '#F3F6F2'
   },
   content: {
     padding: 18,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
   monthNavButton: {
-    backgroundColor: '#FFF1ED',
+    backgroundColor: '#E7F0E9',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   monthNavText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
   },
   monthLabel: {
     fontSize: 18,
@@ -174,10 +174,10 @@ const styles = StyleSheet.create({
     opacity: 0.45
   },
   dayToday: {
-    borderColor: '#E85D5D'
+    borderColor: '#3D6D59'
   },
   daySelected: {
-    backgroundColor: '#FFF1ED'
+    backgroundColor: '#E7F0E9'
   },
   dayNumber: {
     fontSize: 14,

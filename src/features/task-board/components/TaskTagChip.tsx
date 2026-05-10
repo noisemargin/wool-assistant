@@ -6,12 +6,15 @@ type TaskTagChipProps = {
   color: string;
   isDimmed: boolean;
   onPress: () => void;
+  onLongPress?: () => void;
 };
 
-export function TaskTagChip({ label, tag, color, isDimmed, onPress }: TaskTagChipProps) {
+export function TaskTagChip({ label, tag, color, isDimmed, onPress, onLongPress }: TaskTagChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      delayLongPress={250}
+      onLongPress={onLongPress}
       onPress={onPress}
       style={({ pressed }) => [styles.chip, getChipStyle(color, isDimmed), pressed && styles.chipPressed]}
     >
@@ -24,8 +27,8 @@ export function TaskTagChip({ label, tag, color, isDimmed, onPress }: TaskTagChi
 function getChipStyle(color: string, isDimmed: boolean): ViewStyle {
   if (isDimmed) {
     return {
-      backgroundColor: '#E5E7EB',
-      borderColor: '#D1D5DB'
+      backgroundColor: '#E8EEE8',
+      borderColor: '#C6D2C5'
     };
   }
 
@@ -51,14 +54,14 @@ const styles = StyleSheet.create({
   tag: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#6366F1'
+    color: '#2E5E4E'
   },
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1F2937'
+    color: '#1F342A'
   },
   dimmedText: {
-    color: '#6B7280'
+    color: '#6F7E74'
   }
 });

@@ -43,7 +43,7 @@ export function SelectionModal({
               {description ? <Text style={styles.description}>{description}</Text> : null}
             </View>
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.closeButton}>
-              <Ionicons color="#6B7280" name="close" size={20} />
+              <Ionicons color="#6B7E73" name="close" size={20} />
             </Pressable>
           </View>
 
@@ -81,11 +81,11 @@ export function SelectionModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15,23,42,0.42)',
+    backgroundColor: 'rgba(24, 33, 28, 0.42)',
     justifyContent: 'flex-end'
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBFDF9',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 18,
@@ -106,12 +106,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#111827'
+    color: '#1F342A'
   },
   description: {
     fontSize: 13,
     lineHeight: 20,
-    color: '#6B7280'
+    color: '#708176'
   },
   closeButton: {
     width: 34,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3F4F6'
+    backgroundColor: '#ECF2ED'
   },
   listContent: {
     gap: 10,
@@ -132,13 +132,13 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 18,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB'
+    borderColor: '#D8E3DA'
   },
   optionSelected: {
-    borderColor: '#6366F1',
-    backgroundColor: '#EEF2FF'
+    borderColor: '#3D6D59',
+    backgroundColor: '#EEF4EF'
   },
   optionLeft: {
     flexDirection: 'row',
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     borderRadius: 999
   },
   markerDefault: {
-    backgroundColor: '#CBD5E1'
+    backgroundColor: '#B5C2B8'
   },
   optionTextWrap: {
     flex: 1,
@@ -161,34 +161,34 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827'
+    color: '#1F342A'
   },
   optionSubtitle: {
     fontSize: 12,
-    color: '#6B7280'
+    color: '#708176'
   },
   checkBox: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#B9C7BC',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF'
   },
   checkBoxSelected: {
-    borderColor: '#4F46E5',
-    backgroundColor: '#4F46E5'
+    borderColor: '#3D6D59',
+    backgroundColor: '#3D6D59'
   },
   confirmButton: {
-    backgroundColor: '#4F46E5',
+    backgroundColor: '#3D6D59',
     borderRadius: 18,
     paddingVertical: 15,
     alignItems: 'center'
   },
   confirmButtonDisabled: {
-    backgroundColor: '#C7D2FE'
+    backgroundColor: '#BFD0C3'
   },
   confirmText: {
     color: '#FFFFFF',

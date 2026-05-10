@@ -75,6 +75,9 @@ type Action =
   | { type: 'ADD_ACCOUNT_TO_GROUP_FROM_PRESET'; deviceGroupId: string; presetId: string }
   | { type: 'ADD_TASKS_TO_ACCOUNT_FROM_PRESETS'; accountId: string; presetIds: string[] }
   | { type: 'UPDATE_ACCOUNT_NOTE'; accountId: string; note: string }
+  | { type: 'REMOVE_DEVICE_GROUP'; deviceGroupId: string }
+  | { type: 'REMOVE_ACCOUNT'; accountId: string }
+  | { type: 'REMOVE_TASK'; taskId: string }
   | { type: 'ADD_SHOPPING_RECORD'; payload: AddShoppingRecordPayload }
   | { type: 'UPSERT_DEVICE_PRESET'; payload: DevicePresetPayload }
   | { type: 'UPSERT_ACCOUNT_PRESET'; payload: AccountPresetPayload }
@@ -90,6 +93,9 @@ type WoolAppContextValue = {
   addAccountToGroupFromPreset: (deviceGroupId: string, presetId: string) => void;
   addTasksToAccountFromPresets: (accountId: string, presetIds: string[]) => void;
   updateAccountNote: (accountId: string, note: string) => void;
+  removeDeviceGroup: (deviceGroupId: string) => void;
+  removeAccount: (accountId: string) => void;
+  removeTask: (taskId: string) => void;
   addShoppingRecord: (payload: AddShoppingRecordPayload) => void;
   upsertDevicePreset: (payload: DevicePresetPayload) => void;
   upsertAccountPreset: (payload: AccountPresetPayload) => void;
@@ -238,6 +244,30 @@ function reducer(state: WoolAppState, action: Action): WoolAppState {
                 }
               : account
           )
+        }))
+      };
+    case 'REMOVE_DEVICE_GROUP':
+      return {
+        ...state,
+        board: state.board.filter((group) => group.id !== action.deviceGroupId)
+      };
+    case 'REMOVE_ACCOUNT':
+      return {
+        ...state,
+        board: state.board.map((group) => ({
+          ...group,
+          accounts: group.accounts.filter((account) => account.id !== action.accountId)
+        }))
+      };
+    case 'REMOVE_TASK':
+      return {
+        ...state,
+        board: state.board.map((group) => ({
+          ...group,
+          accounts: group.accounts.map((account) => ({
+            ...account,
+            tasks: account.tasks.filter((task) => task.id !== action.taskId)
+          }))
         }))
       };
     case 'ADD_SHOPPING_RECORD':
@@ -433,6 +463,9 @@ export function WoolAppProvider({ children }: PropsWithChildren) {
       addTasksToAccountFromPresets: (accountId, presetIds) =>
         dispatch({ type: 'ADD_TASKS_TO_ACCOUNT_FROM_PRESETS', accountId, presetIds }),
       updateAccountNote: (accountId, note) => dispatch({ type: 'UPDATE_ACCOUNT_NOTE', accountId, note }),
+      removeDeviceGroup: (deviceGroupId) => dispatch({ type: 'REMOVE_DEVICE_GROUP', deviceGroupId }),
+      removeAccount: (accountId) => dispatch({ type: 'REMOVE_ACCOUNT', accountId }),
+      removeTask: (taskId) => dispatch({ type: 'REMOVE_TASK', taskId }),
       addShoppingRecord: (payload) => dispatch({ type: 'ADD_SHOPPING_RECORD', payload }),
       upsertDevicePreset: (payload) => dispatch({ type: 'UPSERT_DEVICE_PRESET', payload }),
       upsertAccountPreset: (payload) => dispatch({ type: 'UPSERT_ACCOUNT_PRESET', payload }),

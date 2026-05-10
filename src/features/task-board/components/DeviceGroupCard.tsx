@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { RectButton, Swipeable } from 'react-native-gesture-handler';
 
 import { getAccountIsComplete, getGroupIsComplete, getTaskBoardSummary } from '../../../state/helpers';
 import type { DeviceGroupInstance } from '../../../state/types';
@@ -12,9 +13,22 @@ type DeviceGroupCardProps = {
   onAddAccount: (deviceGroupId: string) => void;
   onAddTasks: (accountId: string) => void;
   onEditNote: (accountId: string) => void;
+  onRemoveGroup: (deviceGroupId: string) => void;
+  onRemoveAccount: (accountId: string) => void;
+  onRemoveTask: (taskId: string) => void;
 };
 
-export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAccount, onAddTasks, onEditNote }: DeviceGroupCardProps) {
+export function DeviceGroupCard({
+  group,
+  onToggleTask,
+  onToggleAccount,
+  onAddAccount,
+  onAddTasks,
+  onEditNote,
+  onRemoveGroup,
+  onRemoveAccount,
+  onRemoveTask
+}: DeviceGroupCardProps) {
   const groupComplete = getGroupIsComplete(group);
   const summary = getTaskBoardSummary(group);
 
@@ -25,7 +39,10 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
           <Text style={[styles.title, groupComplete && styles.mutedText]}>{group.name}</Text>
           <Text style={styles.subtitle}>{summary}</Text>
         </View>
-        <View style={[styles.dot, { backgroundColor: groupComplete ? '#D0B8AE' : group.accentColor }]} />
+
+        <Pressable onPress={() => onRemoveGroup(group.id)} style={styles.removeButton}>
+          <Ionicons color="#355246" name="trash-outline" size={16} />
+        </Pressable>
       </View>
 
       {group.accounts.length === 0 ? (
@@ -35,55 +52,71 @@ export function DeviceGroupCard({ group, onToggleTask, onToggleAccount, onAddAcc
         </View>
       ) : null}
 
-      {group.accounts.map((account, index) => {
+      {group.accounts.map((account) => {
         const accountComplete = getAccountIsComplete(account.tasks);
 
         return (
-          <View key={account.id} style={[styles.accountSection, index < group.accounts.length - 1 && styles.accountBorder]}>
-            <View style={styles.accountRow}>
-              <View style={styles.accountHeader}>
-                <Text style={[styles.accountName, accountComplete && styles.mutedText]}>{account.name}</Text>
-                <Text style={styles.accountSummary}>
-                  {account.tasks.length === 0 ? '暂无任务' : accountComplete ? '本账号任务已处理完' : `${account.tasks.length} 个任务待处理`}
-                </Text>
+          <Swipeable
+            key={account.id}
+            friction={2}
+            overshootRight={false}
+            renderRightActions={() => (
+              <RectButton onPress={() => onRemoveAccount(account.id)} style={styles.swipeDeleteButton}>
+                <Ionicons color="#FFFFFF" name="trash-outline" size={18} />
+                <Text style={styles.swipeDeleteText}>删除</Text>
+              </RectButton>
+            )}
+          >
+            <View style={[styles.accountSection, accountComplete && styles.accountSectionMuted]}>
+              <View style={styles.accountRow}>
+                <View style={styles.accountHeader}>
+                  <Text style={[styles.accountName, accountComplete && styles.mutedText]}>{account.name}</Text>
+                  <Text style={styles.accountSummary}>
+                    {account.tasks.length === 0 ? '暂无任务' : accountComplete ? '本账号任务已处理完' : `${account.tasks.length} 个任务待处理`}
+                  </Text>
+                </View>
+
+                <Pressable onPress={() => onToggleAccount(account.id)} style={[styles.masterToggle, accountComplete && styles.masterToggleMuted]}>
+                  <Ionicons color={accountComplete ? '#708176' : '#3D6D59'} name={accountComplete ? 'ellipse' : 'checkmark-circle'} size={22} />
+                </Pressable>
               </View>
 
-              <Pressable onPress={() => onToggleAccount(account.id)} style={[styles.masterToggle, accountComplete && styles.masterToggleMuted]}>
-                <Ionicons color={accountComplete ? '#8F8079' : '#E85D5D'} name={accountComplete ? 'ellipse' : 'checkmark-circle'} size={22} />
-              </Pressable>
-            </View>
+              <View style={styles.noteRow}>
+                <Text numberOfLines={1} style={styles.noteText}>{account.note ? `备注：${account.note}` : '备注：暂无'}</Text>
+                <Pressable onPress={() => onEditNote(account.id)} style={styles.noteButton}>
+                  <Ionicons color="#3D6D59" name="create-outline" size={14} />
+                  <Text style={styles.noteButtonText}>{account.note ? '编辑备注' : '添加备注'}</Text>
+                </Pressable>
+              </View>
 
-            <View style={styles.noteRow}>
-              <Text numberOfLines={1} style={styles.noteText}>{account.note ? `备注：${account.note}` : '备注：暂无'}</Text>
-              <Pressable onPress={() => onEditNote(account.id)} style={styles.noteButton}>
-                <Ionicons color="#E85D5D" name="create-outline" size={14} />
-                <Text style={styles.noteButtonText}>{account.note ? '编辑备注' : '添加备注'}</Text>
-              </Pressable>
-            </View>
+              <View style={styles.tasksWrap}>
+                {account.tasks.map((task) => (
+                  <TaskTagChip
+                    key={task.id}
+                    color={task.color}
+                    isDimmed={!task.isActive}
+                    label={task.name}
+                    tag={task.tag}
+                    onLongPress={() => onRemoveTask(task.id)}
+                    onPress={() => onToggleTask(task.id)}
+                  />
+                ))}
+              </View>
 
-            <View style={styles.tasksWrap}>
-              {account.tasks.map((task) => (
-                <TaskTagChip
-                  key={task.id}
-                  color={task.color}
-                  isDimmed={!task.isActive}
-                  label={task.name}
-                  tag={task.tag}
-                  onPress={() => onToggleTask(task.id)}
-                />
-              ))}
+              <View style={styles.accountFooter}>
+                <Text style={styles.longPressHint}>账号左滑可删除，长按任务标签可删除任务。</Text>
+                <Pressable onPress={() => onAddTasks(account.id)} style={styles.inlineAddButton}>
+                  <Ionicons color="#3D6D59" name="add-circle-outline" size={16} />
+                  <Text style={styles.inlineAddText}>添加任务</Text>
+                </Pressable>
+              </View>
             </View>
-
-            <Pressable onPress={() => onAddTasks(account.id)} style={styles.inlineAddButton}>
-              <Ionicons color="#E85D5D" name="add-circle-outline" size={16} />
-              <Text style={styles.inlineAddText}>添加任务</Text>
-            </Pressable>
-          </View>
+          </Swipeable>
         );
       })}
 
       <Pressable onPress={() => onAddAccount(group.id)} style={styles.footerButton}>
-        <Ionicons color="#E85D5D" name="person-add-outline" size={18} />
+        <Ionicons color="#3D6D59" name="person-add-outline" size={18} />
         <Text style={styles.footerButtonText}>从组件库添加账号</Text>
       </Pressable>
     </View>
@@ -96,17 +129,16 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#F0E6E0',
-    shadowColor: '#6F5C53',
+    borderColor: '#DEE8E0',
+    shadowColor: '#4F6257',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.05,
     shadowRadius: 18,
     elevation: 4,
-    gap: 16
+    gap: 14
   },
   cardMuted: {
-    backgroundColor: '#FAF6F3',
-    borderColor: '#E8DDD6'
+    borderColor: '#E6ECE7'
   },
   header: {
     flexDirection: 'row',
@@ -121,44 +153,69 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#21362A'
   },
   subtitle: {
     fontSize: 13,
-    color: '#8C817B'
+    color: '#718277'
   },
   mutedText: {
-    color: '#9E8F88'
+    color: '#85958A'
   },
-  dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 999
+  removeButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F3F7F4',
+    borderWidth: 1,
+    borderColor: '#E2E9E3'
   },
   emptyState: {
     borderRadius: 18,
-    backgroundColor: '#FFF8F5',
+    backgroundColor: '#FBFCFB',
     padding: 14,
-    gap: 4
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#EDF2ED'
   },
   emptyTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#2B2B2B'
+    color: '#21362A'
   },
   emptySubtitle: {
     fontSize: 12,
-    color: '#8C817B'
+    color: '#718277'
+  },
+  swipeDeleteButton: {
+    marginTop: 2,
+    marginBottom: 2,
+    marginLeft: 10,
+    width: 82,
+    borderRadius: 20,
+    backgroundColor: '#5F7B6B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4
+  },
+  swipeDeleteText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700'
   },
   accountSection: {
     gap: 12,
-    paddingTop: 2,
-    paddingBottom: 2
+    padding: 14,
+    borderRadius: 20,
+    backgroundColor: '#FBFCFB',
+    borderWidth: 1,
+    borderColor: '#E9EFEB',
+    marginBottom: 10
   },
-  accountBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#F5ECE6',
-    paddingBottom: 16
+  accountSectionMuted: {
+    backgroundColor: '#F7FAF8'
   },
   accountRow: {
     flexDirection: 'row',
@@ -173,11 +230,11 @@ const styles = StyleSheet.create({
   accountName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#2B2B2B'
+    color: '#21362A'
   },
   accountSummary: {
     fontSize: 13,
-    color: '#9A8F89'
+    color: '#718277'
   },
   masterToggle: {
     width: 36,
@@ -185,10 +242,10 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF1ED'
+    backgroundColor: '#EAF1EC'
   },
   masterToggleMuted: {
-    backgroundColor: '#F1E7E1'
+    backgroundColor: '#F0F4F1'
   },
   noteRow: {
     flexDirection: 'row',
@@ -199,13 +256,13 @@ const styles = StyleSheet.create({
   noteText: {
     flex: 1,
     fontSize: 12,
-    color: '#7D716B'
+    color: '#62736A'
   },
   noteButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FFF5F2',
+    backgroundColor: '#EEF4EF',
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999
@@ -213,33 +270,43 @@ const styles = StyleSheet.create({
   noteButtonText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
   },
   tasksWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10
   },
+  accountFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12
+  },
+  longPressHint: {
+    flex: 1,
+    fontSize: 11,
+    color: '#8B9A90'
+  },
   inlineAddButton: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#FFF1ED'
+    backgroundColor: '#EEF4EF'
   },
   inlineAddText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
   },
   footerButton: {
     borderRadius: 18,
-    backgroundColor: '#FFF8F5',
+    backgroundColor: '#FBFCFB',
     borderWidth: 1,
-    borderColor: '#F0E6E0',
+    borderColor: '#DEE8E0',
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -249,6 +316,6 @@ const styles = StyleSheet.create({
   footerButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
   }
 });

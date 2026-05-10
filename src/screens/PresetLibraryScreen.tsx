@@ -79,7 +79,7 @@ export function PresetLibraryScreen() {
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{sectionTitle}</Text>
       <Pressable onPress={onAdd} style={styles.addButton}>
-        <Ionicons color="#E85D5D" name="add" size={16} />
+        <Ionicons color="#3D6D59" name="add" size={16} />
         <Text style={styles.addButtonText}>新增</Text>
       </Pressable>
     </View>
@@ -103,7 +103,7 @@ export function PresetLibraryScreen() {
 
       <View style={styles.rowActions}>
         <Pressable onPress={onEdit} style={styles.iconButton}>
-          <Ionicons color="#E85D5D" name="create-outline" size={18} />
+          <Ionicons color="#3D6D59" name="create-outline" size={18} />
         </Pressable>
         <Pressable onPress={() => deletePreset(presetType, item.id)} style={styles.iconButton}>
           <Ionicons color="#EF4444" name="trash-outline" size={18} />
@@ -184,7 +184,7 @@ export function PresetLibraryScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F4F2'
+    backgroundColor: '#F3F6F2'
   },
   content: {
     padding: 18,
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FFF1ED',
+    backgroundColor: '#E7F0E9',
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 999
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   addButtonText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
   },
   rowCard: {
     flexDirection: 'row',
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
-    backgroundColor: '#E85D5D'
+    backgroundColor: '#3D6D59'
   },
   primaryButtonText: {
     fontSize: 14,

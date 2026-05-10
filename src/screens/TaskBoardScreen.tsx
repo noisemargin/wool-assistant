@@ -14,6 +14,12 @@ type ModalState =
   | { type: 'task'; accountId: string }
   | null;
 
+type RemoveTarget =
+  | { type: 'group'; id: string; name: string }
+  | { type: 'account'; id: string; name: string }
+  | { type: 'task'; id: string; name: string }
+  | null;
+
 export function TaskBoardScreen() {
   const {
     state,
@@ -23,12 +29,16 @@ export function TaskBoardScreen() {
     addDeviceGroupFromPreset,
     addAccountToGroupFromPreset,
     addTasksToAccountFromPresets,
-    updateAccountNote
+    updateAccountNote,
+    removeDeviceGroup,
+    removeAccount,
+    removeTask
   } = useWoolApp();
   const [modalState, setModalState] = useState<ModalState>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [noteModalAccountId, setNoteModalAccountId] = useState<string | null>(null);
   const [noteValue, setNoteValue] = useState('');
+  const [removeTarget, setRemoveTarget] = useState<RemoveTarget>(null);
 
   const board = useMemo(() => getSortedGroups(state.board), [state.board]);
   const allAccounts = useMemo(() => board.flatMap((group) => group.accounts), [board]);
@@ -46,8 +56,7 @@ export function TaskBoardScreen() {
         options: state.presets.devices.map((preset) => ({
           id: preset.id,
           title: preset.name,
-          subtitle: '新增一个设备分组',
-          accentColor: preset.accentColor
+          subtitle: '新增一个设备分组'
         })),
         multiSelect: false,
         confirmLabel: '添加设备组'
@@ -74,8 +83,8 @@ export function TaskBoardScreen() {
       options: state.presets.tasks.map((preset) => ({
         id: preset.id,
         title: preset.name,
-        subtitle: `${preset.tag} · ${preset.color}`,
-        accentColor: preset.color
+        subtitle: preset.tag,
+        accentColor: '#7FA287'
       })),
       multiSelect: true,
       confirmLabel: '添加任务'
@@ -135,6 +144,26 @@ export function TaskBoardScreen() {
     setNoteValue('');
   };
 
+  const handleConfirmRemove = () => {
+    if (!removeTarget) {
+      return;
+    }
+
+    if (removeTarget.type === 'group') {
+      removeDeviceGroup(removeTarget.id);
+    }
+
+    if (removeTarget.type === 'account') {
+      removeAccount(removeTarget.id);
+    }
+
+    if (removeTarget.type === 'task') {
+      removeTask(removeTarget.id);
+    }
+
+    setRemoveTarget(null);
+  };
+
   if (!isHydrated) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -159,6 +188,11 @@ export function TaskBoardScreen() {
             </View>
           </View>
 
+          <View style={styles.resetNotice}>
+            <Ionicons color="#3D6D59" name="refresh-circle-outline" size={16} />
+            <Text style={styles.resetNoticeText}>每天凌晨 0 点会自动重置所有任务为初始状态。</Text>
+          </View>
+
           <Pressable onPress={() => handleOpenModal({ type: 'device' })} style={styles.primaryAction}>
             <Ionicons color="#FFFFFF" name="add-circle-outline" size={18} />
             <Text style={styles.primaryActionText}>添加设备组</Text>
@@ -167,7 +201,7 @@ export function TaskBoardScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>设备列表</Text>
-          <Text style={styles.sectionHint}>账号可补充简短备注</Text>
+          <Text style={styles.sectionHint}>支持删除设备、账号和任务</Text>
         </View>
 
         {board.map((group) => (
@@ -177,6 +211,19 @@ export function TaskBoardScreen() {
             onAddAccount={(deviceGroupId) => handleOpenModal({ type: 'account', deviceGroupId })}
             onAddTasks={(accountId) => handleOpenModal({ type: 'task', accountId })}
             onEditNote={handleOpenNoteModal}
+            onRemoveAccount={(accountId) => {
+              const account = allAccounts.find((item) => item.id === accountId);
+              if (account) {
+                setRemoveTarget({ type: 'account', id: accountId, name: account.name });
+              }
+            }}
+            onRemoveGroup={(deviceGroupId) => setRemoveTarget({ type: 'group', id: deviceGroupId, name: group.name })}
+            onRemoveTask={(taskId) => {
+              const task = group.accounts.flatMap((account) => account.tasks).find((item) => item.id === taskId);
+              if (task) {
+                setRemoveTarget({ type: 'task', id: taskId, name: task.name });
+              }
+            }}
             onToggleAccount={toggleAccountAll}
             onToggleTask={toggleTask}
           />
@@ -213,7 +260,7 @@ export function TaskBoardScreen() {
             <TextInput
               maxLength={24}
               placeholder="例如：主力账号 / 夜间活动 / 家人下单"
-              placeholderTextColor="#B8AFA8"
+              placeholderTextColor="#9AA89E"
               style={styles.noteInput}
               value={noteValue}
               onChangeText={setNoteValue}
@@ -229,6 +276,23 @@ export function TaskBoardScreen() {
           </View>
         </View>
       </Modal>
+
+      <Modal animationType="fade" transparent visible={Boolean(removeTarget)} onRequestClose={() => setRemoveTarget(null)}>
+        <View style={styles.confirmOverlay}>
+          <View style={styles.confirmCard}>
+            <Text style={styles.confirmTitle}>确认删除</Text>
+            <Text style={styles.confirmDescription}>{removeTarget ? `确定删除“${removeTarget.name}”吗？` : ''}</Text>
+            <View style={styles.confirmActions}>
+              <Pressable onPress={() => setRemoveTarget(null)} style={styles.secondaryButton}>
+                <Text style={styles.secondaryButtonText}>取消</Text>
+              </Pressable>
+              <Pressable onPress={handleConfirmRemove} style={styles.dangerButton}>
+                <Text style={styles.primaryButtonText}>删除</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -236,7 +300,7 @@ export function TaskBoardScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F4F2'
+    backgroundColor: '#FBFCFB'
   },
   loadingWrap: {
     flex: 1,
@@ -246,21 +310,21 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#7A6F69'
+    color: '#6E7E72'
   },
   content: {
     paddingHorizontal: 18,
     paddingTop: 12,
     paddingBottom: 28,
-    gap: 16
+    gap: 18
   },
   heroCard: {
-    backgroundColor: '#FFFDFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 28,
     padding: 20,
     gap: 16,
     borderWidth: 1,
-    borderColor: '#F2E8E2'
+    borderColor: '#E4ECE5'
   },
   titleRow: {
     flexDirection: 'row',
@@ -271,17 +335,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 30,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   subtitle: {
     marginTop: 6,
     fontSize: 14,
     lineHeight: 22,
-    color: '#8C817B',
+    color: '#708176',
     maxWidth: 250
   },
   badge: {
-    backgroundColor: '#FFF1ED',
+    backgroundColor: '#EEF4EF',
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 8
@@ -289,14 +353,29 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#E85D5D'
+    color: '#3D6D59'
+  },
+  resetNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#F4F8F5',
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 10
+  },
+  resetNoticeText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#4F6257'
   },
   primaryAction: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#E85D5D',
+    backgroundColor: '#3D6D59',
     borderRadius: 18,
     paddingVertical: 14
   },
@@ -316,37 +395,37 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   sectionHint: {
     fontSize: 12,
-    color: '#9A8F89'
+    color: '#849288'
   },
   emptyState: {
     borderRadius: 24,
     padding: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#F0E6E0',
+    borderColor: '#E4ECE5',
     gap: 8
   },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   emptySubtitle: {
     fontSize: 13,
-    color: '#8C817B',
+    color: '#708176',
     lineHeight: 20
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(32, 22, 18, 0.26)',
+    backgroundColor: 'rgba(24, 33, 28, 0.26)',
     justifyContent: 'flex-end'
   },
   modalCard: {
-    backgroundColor: '#FFFDFC',
+    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     padding: 20,
@@ -355,20 +434,20 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   modalSubtitle: {
     fontSize: 13,
-    color: '#8C817B'
+    color: '#708176'
   },
   noteInput: {
     borderWidth: 1,
-    borderColor: '#EADFD8',
+    borderColor: '#D8E3DA',
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 14,
     fontSize: 14,
-    color: '#2B2B2B',
+    color: '#1F342A',
     backgroundColor: '#FFFFFF'
   },
   modalActions: {
@@ -381,23 +460,62 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
-    backgroundColor: '#F4ECE7'
+    backgroundColor: '#ECF2ED'
   },
   secondaryButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#5B514C'
+    color: '#53665B'
   },
   primaryButton: {
     flex: 1,
     borderRadius: 16,
     paddingVertical: 14,
     alignItems: 'center',
-    backgroundColor: '#E85D5D'
+    backgroundColor: '#3D6D59'
   },
   primaryButtonText: {
     fontSize: 14,
     fontWeight: '800',
     color: '#FFFFFF'
+  },
+  dangerButton: {
+    flex: 1,
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: 'center',
+    backgroundColor: '#6A7F70'
+  },
+  confirmOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(24, 33, 28, 0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24
+  },
+  confirmCard: {
+    width: '100%',
+    maxWidth: 320,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#E4ECE5'
+  },
+  confirmTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1F342A'
+  },
+  confirmDescription: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: '#708176'
+  },
+  confirmActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4
   }
 });

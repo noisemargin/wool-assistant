@@ -2,8 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
-import type { } from '../navigation/SettingsStack';
-
 type SettingsStackParamList = {
   SettingsHome: undefined;
   PresetLibrary: undefined;
@@ -24,30 +22,30 @@ export function SettingsHomeScreen({ navigation }: Props) {
         <View style={styles.sectionCard}>
           <Pressable onPress={() => navigation.navigate('PresetLibrary')} style={styles.settingRow}>
             <View style={styles.rowLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: '#FFE6E2' }]}>
-                <Ionicons color="#E85D5D" name="grid-outline" size={18} />
+              <View style={[styles.iconWrap, { backgroundColor: '#E7F0E9' }]}>
+                <Ionicons color="#3D6D59" name="grid-outline" size={18} />
               </View>
               <View style={styles.textWrap}>
                 <Text style={styles.rowTitle}>组件库</Text>
                 <Text style={styles.rowSubtitle}>管理设备、账号和任务预设</Text>
               </View>
             </View>
-            <Ionicons color="#B8AFA8" name="chevron-forward" size={18} />
+            <Ionicons color="#8B9A90" name="chevron-forward" size={18} />
           </Pressable>
 
           <View style={styles.divider} />
 
           <Pressable onPress={() => navigation.navigate('WoolLog')} style={styles.settingRow}>
             <View style={styles.rowLeft}>
-              <View style={[styles.iconWrap, { backgroundColor: '#FFF1E8' }]}>
-                <Ionicons color="#F08A5D" name="calendar-outline" size={18} />
+              <View style={[styles.iconWrap, { backgroundColor: '#EEF4EF' }]}>
+                <Ionicons color="#3D6D59" name="calendar-outline" size={18} />
               </View>
               <View style={styles.textWrap}>
                 <Text style={styles.rowTitle}>羊毛日志</Text>
                 <Text style={styles.rowSubtitle}>按日期回看任务完成情况和购物记录</Text>
               </View>
             </View>
-            <Ionicons color="#B8AFA8" name="chevron-forward" size={18} />
+            <Ionicons color="#8B9A90" name="chevron-forward" size={18} />
           </Pressable>
         </View>
       </View>
@@ -58,7 +56,7 @@ export function SettingsHomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F7F4F2'
+    backgroundColor: '#F3F6F2'
   },
   container: {
     flex: 1,
@@ -66,28 +64,28 @@ const styles = StyleSheet.create({
     gap: 16
   },
   heroCard: {
-    backgroundColor: '#FFFDFC',
+    backgroundColor: '#FBFDF9',
     borderRadius: 28,
     padding: 22,
     gap: 10,
     borderWidth: 1,
-    borderColor: '#F2E8E2'
+    borderColor: '#D8E3DA'
   },
   heroTitle: {
     fontSize: 30,
     fontWeight: '800',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   heroSubtitle: {
     fontSize: 14,
     lineHeight: 22,
-    color: '#8C817B'
+    color: '#708176'
   },
   sectionCard: {
     borderRadius: 24,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#F0E6E0',
+    borderColor: '#D8E3DA',
     overflow: 'hidden'
   },
   settingRow: {
@@ -118,15 +116,15 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#2B2B2B'
+    color: '#1F342A'
   },
   rowSubtitle: {
     fontSize: 12,
-    color: '#9A8F89'
+    color: '#708176'
   },
   divider: {
     height: 1,
-    backgroundColor: '#F5ECE6',
+    backgroundColor: '#ECF2ED',
     marginLeft: 64
   }
 });
